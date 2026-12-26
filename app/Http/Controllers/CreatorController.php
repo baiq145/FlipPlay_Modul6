@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class CreatorController extends Controller
 {
-    // Dashboard Creator
     public function dashboard()
     {
         return response()->json([
@@ -22,16 +22,23 @@ class CreatorController extends Controller
         ]);
     }
 
-    // Upload Media
     public function upload(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'required|string|max:255',
-            'type' => 'required|string',
-            'genre' => 'nullable|string',
+            'title' => 'required|string|max:150|unique:media,title',
+            'type' => 'required|string|max:50',
+            'genre' => 'required|string|max:100',
             'description' => 'nullable|string',
-            'release_year' => 'nullable|integer',
+            'release_year' => 'required|integer|min:1900|max:2100',
             'file' => 'required|file|max:20480',
+        ], [
+            'title.required' => 'Judul media wajib diisi.',
+            'title.unique' => 'Judul media sudah terdaftar.',
+            'type.required' => 'Jenis media wajib diisi.',
+            'genre.required' => 'Genre wajib diisi.',
+            'release_year.required' => 'Tahun rilis wajib diisi.',
+            'file.required' => 'File media wajib diunggah.',
+            'file.max' => 'Ukuran file maksimal 20 MB.',
         ]);
 
         if ($validator->fails()) {
@@ -56,7 +63,7 @@ class CreatorController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Media berhasil diupload',
-            'data' => $media,
+            'data' => new MediaResource($media),
         ], 201);
     }
 }

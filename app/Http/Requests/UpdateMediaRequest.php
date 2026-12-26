@@ -14,7 +14,7 @@ class UpdateMediaRequest extends FormRequest
 
     public function rules(): array
     {
-        $mediaId = $this->route('media')?->id ?? $this->route('media');
+        $mediaId = $this->route('medium')?->id ?? $this->route('medium');
 
         return [
             'title' => ['required', 'string', 'max:150', Rule::unique('media', 'title')->ignore($mediaId)],

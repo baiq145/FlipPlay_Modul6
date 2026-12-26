@@ -17,3 +17,4 @@
 
 # File sementara
 *.tmp
+/public/storage/
